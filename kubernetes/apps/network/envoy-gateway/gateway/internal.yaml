@@ -13,15 +13,27 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
-      envoyDeployment:
-        replicas: 1
+      envoyDaemonSet:
         pod:
-          nodeSelector:
-            kubernetes.io/hostname: lon1
+          tolerations:
+            - operator: Exists
           labels:
             ingress.netpol.bitshift.systems/o11y: allow
             ingress.netpol.bitshift.systems/host: allow
             egress.netpol.bitshift.systems/cluster: allow  # allow routing to in-cluster services
+          securityContext:
+            sysctls:
+              - name: net.ipv4.tcp_congestion_control
+                value: bbr
+              - name: net.ipv4.tcp_slow_start_after_idle
+                value: "0"
+              - name: net.ipv4.tcp_notsent_lowat
+                value: "131072"
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
         container:
           image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
           resources:
@@ -30,12 +42,29 @@ spec:
               memory: 128Mi
             limits:
               memory: 512Mi
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              template:
+                spec:
+                  containers:
+                    - name: shutdown-manager
+                      livenessProbe:
+                        timeoutSeconds: 5
+                        failureThreshold: 6
       envoyService:
         type: LoadBalancer
         allocateLoadBalancerNodePorts: false
-        externalTrafficPolicy: Cluster
+        externalTrafficPolicy: Local
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              internalTrafficPolicy: Local
   shutdown:
     drainTimeout: 180s
+
   telemetry:
     metrics:
       prometheus:
