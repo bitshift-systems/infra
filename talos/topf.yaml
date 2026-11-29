@@ -31,7 +31,7 @@ nodes:
 
   - host: lon2
     ip: 10.42.43.3
-    role: control-plane
+    role: worker
     data:
       gatewayIngress: true
       rpsCpus: e

@@ -65,8 +65,3 @@ spec:
       recordTTL: 60
       targets:
         - 57.129.192.57  # lon1
-    - dnsName: kube.prod.bitshift.systems
-      recordType: A
-      recordTTL: 60
-      targets:
-        - 198.244.188.136  # lon2
