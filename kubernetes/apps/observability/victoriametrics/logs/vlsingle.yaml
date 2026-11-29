@@ -15,6 +15,9 @@ spec:
       ingress.netpol.bitshift.systems/host: allow
       ingress.netpol.bitshift.systems/o11y: allow
 
+  nodeSelector:
+    kubernetes.io/hostname: lon2
+
   resources:
     requests:
       memory: 256Mi
@@ -26,7 +29,7 @@ spec:
   retentionPeriod: 7d
 
   storage:
-    storageClassName: miroir-replicated
+    storageClassName: miroir-local
     resources:
       requests:
         storage: 15Gi
