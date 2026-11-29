@@ -1,0 +1,32 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vlsingle_v1.json
+apiVersion: operator.victoriametrics.com/v1
+kind: VLSingle
+metadata:
+  name: logs
+spec:
+  image:
+    repository: victoriametrics/victoria-logs
+    tag: v1.55.0
+    pullPolicy: Always
+
+  podMetadata:
+    labels:
+      ingress.netpol.home.arpa/host: allow
+      ingress.netpol.home.arpa/o11y: allow
+
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 250m
+    limits:
+      memory: 1Gi
+      cpu: 500m
+
+  retentionPeriod: 7d
+
+  storage:
+    storageClassName: miroir-replicated
+    resources:
+      requests:
+        storage: 15Gi
