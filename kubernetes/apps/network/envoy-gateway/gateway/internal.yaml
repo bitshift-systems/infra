@@ -21,6 +21,7 @@ spec:
           labels:
             ingress.netpol.bitshift.systems/o11y: allow
             ingress.netpol.bitshift.systems/host: allow
+            egress.netpol.bitshift.systems/cluster: allow  # allow routing to in-cluster services
         container:
           image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
           resources:
