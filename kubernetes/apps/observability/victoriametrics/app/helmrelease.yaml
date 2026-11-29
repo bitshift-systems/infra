@@ -20,7 +20,15 @@ spec:
     fullnameOverride: victoria-metrics-operator
 
     operator:
+      disable_prometheus_converter: false
       enable_converter_ownership: true
+
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
 
     admissionWebhooks:
       enabled: true
