@@ -15,10 +15,9 @@ spec:
     reloader:
       deployment:
         labels:
-          egress.netpol.home.arpa/apiserver: allow
-          ingress.netpol.home.arpa/apiserver: allow
-          ingress.netpol.home.arpa/host: allow
-          ingress.netpol.home.arpa/o11y: allow
+          egress.netpol.bitshift.systems/apiserver: allow
+          ingress.netpol.bitshift.systems/host: allow
+          ingress.netpol.bitshift.systems/o11y: allow
       readOnlyRootFileSystem: true
       podMonitor:
         enabled: true
