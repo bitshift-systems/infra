@@ -34,6 +34,12 @@ spec:
       jwk_set_url: https://www.googleapis.com/oauth2/v3/certs
       use_pkce: "true"
 
+    # sqlite on replicated storage: wal + retries to avoid SQLITE_BUSY crashes
+    database:
+      wal: "true"
+      query_retries: "5"
+      transaction_retries: "10"
+
     log:
       mode: console
 
