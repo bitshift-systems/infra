@@ -6,4 +6,5 @@ namespace: observability
 resources:
   - prometheus-operator-crds/ks.yaml
   - opentelemetry/ks.yaml
+  - victoriametrics/ks.yaml
   - namespace.yaml
