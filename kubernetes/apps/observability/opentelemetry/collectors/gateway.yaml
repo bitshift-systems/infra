@@ -46,11 +46,6 @@ spec:
   env:
     - name: GOMEMLIMIT
       value: 640MiB
-    - name: GCLOUD_TOKEN
-      valueFrom:
-        secretKeyRef:
-          key: token
-          name: gcloud-token
 
   podSecurityContext:
     runAsNonRoot: true
