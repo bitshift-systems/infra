@@ -9,6 +9,9 @@ spec:
   chartRef:
     kind: OCIRepository
     name: *app
+  install:
+    strategy:
+      name: RetryOnFailure
   values:
     podLabels:
       egress.netpol.bitshift.systems/apiserver: allow
