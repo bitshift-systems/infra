@@ -66,6 +66,8 @@ spec:
         type: Recreate
       template:
         spec:
+          nodeSelector:
+            kubernetes.io/hostname: lon2
           containers:
             - name: grafana
               image: mirror.gcr.io/grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
@@ -112,6 +114,6 @@ spec:
       resources:
         requests:
           storage: 5Gi
-      storageClassName: miroir-replicated
+      storageClassName: miroir-local
 
   disableDefaultSecurityContext: All
