@@ -76,6 +76,48 @@ spec:
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
 apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: np-e-a-to-victoriametrics
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: opentelemetry-collector
+      app.kubernetes.io/instance: observability.otel-gateway
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vmsingle
+            app.kubernetes.io/instance: metrics
+            managed-by: vm-operator
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "8428"
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vlsingle
+            app.kubernetes.io/instance: logs
+            managed-by: vm-operator
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "9428"
+    - toEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: vtsingle
+            app.kubernetes.io/instance: traces
+            managed-by: vm-operator
+      toPorts:
+        - ports:
+            - protocol: TCP
+              port: "10428"
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumclusterwidenetworkpolicy_v2.json
+apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
   name: np-e-a-otel-collection

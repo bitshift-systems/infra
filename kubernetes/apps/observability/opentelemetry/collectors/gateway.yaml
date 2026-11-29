@@ -12,9 +12,7 @@ kind: OpenTelemetryCollector
 metadata:
   name: otel-gateway
   labels:
-    # The operator propagates these labels to the collector and target allocator.
     egress.netpol.bitshift.systems/apiserver: allow
-    egress.netpol.bitshift.systems/internet: allow
     ingress.netpol.bitshift.systems/host: allow
     ingress.netpol.bitshift.systems/o11y: allow
     ingress.netpol.bitshift.systems/internal: allow
@@ -262,17 +260,11 @@ spec:
         send_batch_size: 1024
         timeout: 5s
 
-    extensions:
-      basicauth/grafana_cloud:
-        client_auth:
-          username: "1934402"
-          password: "${env:GCLOUD_TOKEN}"
-
     exporters:
       otlp_http:
-        endpoint: https://otlp-gateway-prod-gb-south-1.grafana.net/otlp
-        # auth:
-        #   authenticator: basicauth/grafana_cloud
+        metrics_endpoint: http://vmsingle-metrics.observability.svc.cluster.local:8428/opentelemetry/v1/metrics
+        logs_endpoint: http://vlsingle-logs.observability.svc.cluster.local:9428/insert/opentelemetry/v1/logs
+        traces_endpoint: http://vtsingle-traces.observability.svc.cluster.local:10428/insert/opentelemetry/v1/traces
         compression: gzip
         timeout: 10s
         retry_on_failure:
@@ -286,8 +278,6 @@ spec:
           queue_size: 1000
 
     service:
-      extensions: [basicauth/grafana_cloud]
-
       telemetry:
         metrics:
           # Collector >=0.123 removed `metrics.address`; use the readers form.
