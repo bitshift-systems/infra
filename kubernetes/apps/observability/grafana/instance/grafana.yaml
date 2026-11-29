@@ -88,7 +88,7 @@ spec:
           labels:
             ingress.netpol.bitshift.systems/host: allow
             ingress.netpol.bitshift.systems/o11y: allow
-            ingress.netpol.bitshift.systems/external: allow
+            ingress.netpol.bitshift.systems/internal: allow
             egress.netpol.bitshift.systems/internet-https: allow
             egress.netpol.bitshift.systems/external-gateway: allow
 
