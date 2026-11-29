@@ -12,8 +12,8 @@ spec:
 
   podMetadata:
     labels:
-      ingress.netpol.home.arpa/host: allow
-      ingress.netpol.home.arpa/o11y: allow
+      ingress.netpol.bitshift.systems/host: allow
+      ingress.netpol.bitshift.systems/o11y: allow
 
   resources:
     requests:
