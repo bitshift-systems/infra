@@ -1,0 +1,31 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+# Node identity for clients, the cluster bus and replication. With Hostname
+# discovery, CLUSTER SLOTS announces <pod>.valkey-shared.databases.svc.cluster.local,
+# so the wildcard covers every node clients get redirected to.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: valkey-shared
+spec:
+  secretName: valkey-shared-tls
+  commonName: valkey-shared.databases.svc.cluster.local
+  dnsNames:
+    - valkey-shared.databases.svc
+    - valkey-shared.databases.svc.cluster.local
+    - "*.valkey-shared.databases.svc.cluster.local"
+  usages:
+    - digital signature
+    - server auth
+    - client auth # peers present it on the bus/replication links
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  issuerRef:
+    name: cluster-ca
+    kind: ClusterIssuer
+    group: cert-manager.io

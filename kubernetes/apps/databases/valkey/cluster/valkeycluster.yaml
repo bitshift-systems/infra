@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/valkey.io/valkeycluster_v1alpha1.json
+# Cluster-mode Valkey: clients must speak the cluster protocol (MOVED/ASK).
+#
+# 3 primaries over 2 nodes: losing the node with one primary keeps a quorum
+# and fails over; losing the node with two does not. That's the limit of two
+# nodes, not something config can fix.
+apiVersion: valkey.io/v1alpha1
+kind: ValkeyCluster
+metadata:
+  name: shared
+spec:
+  shards: 3
+  replicasPerShard: 1
+  workloadType: StatefulSet # immutable
+
+  persistence: # immutable once set, size may only grow
+    storageClassName: miroir-local
+    size: 2Gi
+
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 512Mi
+
+  podMetadata:
+    labels:
+      ingress.netpol.bitshift.systems/o11y: allow
+
+  scheduling:
+    node:
+      spread:
+        shard:
+          mode: Required # a shard's primary and replica never share a node
+        primaries:
+          mode: Preferred
+
+  networking:
+    discovery:
+      # Announce pod FQDNs, not IPs, so redirected clients can verify certs.
+      preferredEndpointType: Hostname
+    tls:
+      certificates:
+        server:
+          secretName: valkey-shared-tls
+      clientAuth:
+        # Auth is ACL passwords; client certs are accepted but not required.
+        mode: Optional
+
+  acl:
+    users:
+      - name: app
+        password:
+          secret:
+            name: valkey-shared-users
+            keys:
+              - app
+        commands:
+          allow:
+            - "@all"
+          deny:
+            - "@admin"
+            - "@dangerous"
+        keys:
+          readWrite:
+            - "*"
+        channels:
+          patterns:
+            - "*"

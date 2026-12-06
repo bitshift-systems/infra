@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+spec:
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie
+  primaryUpdateStrategy: unsupervised
+
+  # Labels propagate to the instance Pods.
+  inheritedMetadata:
+    labels:
+      egress.netpol.bitshift.systems/apiserver: allow
+      egress.netpol.bitshift.systems/internet-https: allow # S3 backups
+      ingress.netpol.bitshift.systems/host: allow
+      ingress.netpol.bitshift.systems/o11y: allow
+
+  affinity:
+    enablePodAntiAffinity: true
+    podAntiAffinityType: required
+    topologyKey: kubernetes.io/hostname
+
+  storage:
+    storageClass: miroir-local
+    size: 20Gi
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+  certificates:
+    serverTLSSecret: postgres-server-tls
+    serverCASecret: postgres-server-tls
+    # Client certs (streaming_replica) are trusted from the namespaced CA only.
+    # cert-manager puts the issuing CA's ca.crt in the leaf secret, so reuse
+    # that rather than exposing the CA's own secret (and private key) to PG.
+    # No ca.key in it, so CNPG won't try to sign anything itself.
+    clientCASecret: postgres-replication-tls
+    replicationTLSSecret: postgres-replication-tls
+
+  postgresql:
+    parameters:
+      ssl_min_protocol_version: TLSv1.3
+      max_connections: "200"
+      shared_buffers: 256MB
+    # User rules land before CNPG's catch-all `host all all all scram-sha-256`,
+    # so plaintext client connections are refused.
+    pg_hba:
+      - hostnossl all all 0.0.0.0/0 reject
+      - hostnossl all all ::/0 reject
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: postgres-backups
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/postgresql.cnpg.io/scheduledbackup_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgres-daily
+spec:
+  schedule: "0 0 3 * * *" # 03:00 daily (six-field cron)
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

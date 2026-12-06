@@ -1,0 +1,45 @@
+---
+# Namespace-scoped CA for peer/replication identities inside `databases`.
+#
+# cluster-ca is a ClusterIssuer, so any namespace (and any cert-manager-csi
+# volume) can mint arbitrary names from it. Anything that grants trust based on
+# a client certificate alone (PG streaming_replica, NATS routes) must verify
+# against this CA instead, which only this namespace can issue from.
+
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: &name databases-internal-ca
+spec:
+  isCA: true
+  commonName: *name
+  subject:
+    countries:
+      - GB
+    organizations:
+      - Bitshift Systems
+  usages:
+    - cert sign
+    - crl sign
+  duration: 43830h # 5 years
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Never
+  issuerRef:
+    name: selfsigned
+    kind: ClusterIssuer
+    group: cert-manager.io
+  secretName: *name
+
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/issuer_v1.json
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: databases-internal-ca
+spec:
+  ca:
+    secretName: databases-internal-ca

@@ -1,0 +1,36 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app valkey-operator
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: valkey-operator
+      version: 0.10.1
+      sourceRef:
+        kind: HelmRepository
+        name: valkey
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: *app
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+
+    podLabels:
+      egress.netpol.bitshift.systems/apiserver: allow
+      ingress.netpol.bitshift.systems/host: allow
+      ingress.netpol.bitshift.systems/o11y: allow

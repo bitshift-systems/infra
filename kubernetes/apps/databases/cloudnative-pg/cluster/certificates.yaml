@@ -1,0 +1,64 @@
+---
+# Server identity. Issued by cluster-ca so every app that gets the
+# trusted-roots bundle injected can verify-full against it.
+#
+# cluster-ca has critical name constraints: only names under the permitted
+# domains may appear here or clients will reject the whole chain. That rules
+# out bare `postgres-rw` / `postgres-rw.databases`; connect via the .svc names.
+
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: postgres-server
+spec:
+  secretName: postgres-server-tls
+  commonName: postgres-rw.databases.svc.cluster.local
+  dnsNames:
+    - postgres-rw.databases.svc
+    - postgres-rw.databases.svc.cluster.local
+    - postgres-ro.databases.svc
+    - postgres-ro.databases.svc.cluster.local
+    - postgres-r.databases.svc
+    - postgres-r.databases.svc.cluster.local
+  usages:
+    - digital signature
+    - server auth
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  issuerRef:
+    name: cluster-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
+
+---
+# Client identity for physical replication. Verified against the namespaced CA
+# only (clientCASecret below), so nothing outside `databases` can forge it.
+
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: postgres-replication
+spec:
+  secretName: postgres-replication-tls
+  commonName: streaming_replica
+  usages:
+    - digital signature
+    - client auth
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  issuerRef:
+    name: databases-internal-ca
+    kind: Issuer
+    group: cert-manager.io

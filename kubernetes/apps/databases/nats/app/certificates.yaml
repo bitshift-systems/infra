@@ -1,0 +1,59 @@
+---
+# Client-facing identity, from cluster-ca so apps trust it via trusted-roots.
+
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: nats
+spec:
+  secretName: nats-tls
+  commonName: nats.databases.svc.cluster.local
+  dnsNames:
+    - nats.databases.svc
+    - nats.databases.svc.cluster.local
+    - "*.nats-headless.databases.svc.cluster.local"
+  usages:
+    - digital signature
+    - server auth
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  issuerRef:
+    name: cluster-ca
+    kind: ClusterIssuer
+    group: cert-manager.io
+
+---
+# Route (server <-> server) identity. Routes are mutually verified against the
+# namespaced CA, so a cluster-ca cert can't be used to join the cluster.
+
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cert-manager.io/certificate_v1.json
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: nats-route
+spec:
+  secretName: nats-route-tls
+  commonName: nats-headless.databases.svc.cluster.local
+  dnsNames:
+    - "*.nats-headless.databases.svc.cluster.local"
+  usages:
+    - digital signature
+    - server auth
+    - client auth
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  privateKey:
+    algorithm: ECDSA
+    size: 384
+    encoding: PKCS8
+    rotationPolicy: Always
+  issuerRef:
+    name: databases-internal-ca
+    kind: Issuer
+    group: cert-manager.io

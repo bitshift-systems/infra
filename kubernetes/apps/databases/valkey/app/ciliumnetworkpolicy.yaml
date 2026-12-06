@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/cilium.io/ciliumnetworkpolicy_v2.json
+# The operator configures nodes (CLUSTER MEET/ADDSLOTS, ACLs, failover) by
+# connecting to each pod directly.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: np-e-a-valkey-operator
+spec:
+  enableDefaultDeny:
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: valkey-operator
+  egress:
+    - toEndpoints:
+        - matchExpressions:
+            - key: valkey.io/cluster
+              operator: Exists
+      toPorts:
+        - ports:
+            - port: "6379"
+              protocol: TCP

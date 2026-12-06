@@ -1,0 +1,106 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app nats
+spec:
+  interval: 1h
+  chart:
+    spec:
+      chart: nats
+      version: 2.15.3
+      sourceRef:
+        kind: HelmRepository
+        name: nats
+  install:
+    remediation:
+      retries: -1
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  values:
+    fullnameOverride: *app
+
+    config:
+      # JetStream's meta group needs a Raft majority, so 3 servers even on 2
+      # nodes. Losing the node holding 2 of them stalls JetStream until it's back.
+      cluster:
+        enabled: true
+        replicas: 3
+        routeURLs:
+          useFQDN: true # so route certs can be verified by name
+        tls:
+          enabled: true
+          secretName: nats-route-tls
+          merge:
+            verify: true
+            ca_file: /etc/nats-certs/cluster/ca.crt
+
+      nats:
+        tls:
+          enabled: true
+          secretName: nats-tls
+
+      jetstream:
+        enabled: true
+        fileStore:
+          pvc:
+            size: 10Gi
+            storageClassName: miroir-local
+
+      monitor:
+        enabled: true
+
+      merge:
+        system_account: SYS
+        accounts:
+          SYS:
+            users:
+              - user: sys
+                password: "<< $SYS_PASSWORD >>"
+          APP:
+            jetstream: enabled
+            users:
+              - user: app
+                password: "<< $APP_PASSWORD >>"
+
+    container:
+      env:
+        GOMEMLIMIT: 400MiB
+        SYS_PASSWORD:
+          valueFrom:
+            secretKeyRef:
+              name: nats-auth
+              key: SYS_PASSWORD
+        APP_PASSWORD:
+          valueFrom:
+            secretKeyRef:
+              name: nats-auth
+              key: APP_PASSWORD
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+
+    promExporter:
+      enabled: true
+      podMonitor:
+        enabled: true
+
+    podTemplate:
+      topologySpreadConstraints:
+        kubernetes.io/hostname:
+          maxSkew: 1
+          whenUnsatisfiable: DoNotSchedule
+      merge:
+        metadata:
+          labels:
+            ingress.netpol.bitshift.systems/host: allow
+            ingress.netpol.bitshift.systems/o11y: allow
+
+    natsBox:
+      enabled: false
