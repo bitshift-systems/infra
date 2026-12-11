@@ -1,7 +1,7 @@
 [tools]
 "aqua:postfinance/topf" = "0.6.2"
 flux2 = "2.10.1"
-fnox = { version = "1.51.0", workflow = "release.yml" }
+fnox = { version = "1.52.0", workflow = "release.yml" }
 helmfile = { version = "1.8.7", workflow = "releaser.yaml" }
 jactionlint = { version = "2.7.1", workflow = "release.yaml" }
 shellcheck = "0.12.0"
