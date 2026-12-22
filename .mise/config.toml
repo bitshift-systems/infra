@@ -3,7 +3,7 @@
 flux2 = "2.10.2"
 fnox = { version = "1.54.0", workflow = "release.yml" }
 helmfile = { version = "1.9.0", workflow = "releaser.yaml" }
-jactionlint = { version = "2.7.2", workflow = "release.yaml" }
+jactionlint = { version = "3.1.0", workflow = "release.yaml" }
 shellcheck = "0.12.0"
 talosctl = "1.14.8"
 yq = "4.55.1"
