@@ -5,7 +5,7 @@ fnox = { version = "1.54.0", workflow = "release.yml" }
 helmfile = { version = "1.9.0", workflow = "releaser.yaml" }
 jactionlint = { version = "2.7.2", workflow = "release.yaml" }
 shellcheck = "0.12.0"
-talosctl = "1.14.8"
+talosctl = "1.14.9"
 yq = "4.55.1"
 
 [vars]
