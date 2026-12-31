@@ -2,6 +2,6 @@
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
     "local>bitshift-systems/renovate-config",
-    "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0"
+    "github>home-operations/renovate-presets//apps/talosFactory.json5#12.1.0"
   ],
 }
